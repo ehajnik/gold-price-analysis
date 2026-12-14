@@ -1,10 +1,17 @@
 package gold;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 public final class GoldPrice {
     private final String date;
     private final double price;
 
-    public GoldPrice(String date, double price) {
+    @JsonCreator
+    public GoldPrice(
+            @JsonProperty(value = "Date", required = true) String date,
+            @JsonProperty(value = "Price", required = true) double price
+    ) {
         if (!InputValidator.isValidDate(date)) {
             throw new IllegalArgumentException("Invalid date: " + date);
         }
