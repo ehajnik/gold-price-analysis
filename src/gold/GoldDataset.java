@@ -2,7 +2,7 @@ package gold;
 
 import java.util.Arrays;
 
-public class GoldDataset {
+public final class GoldDataset {
     private final GoldPrice[] prices;
 
     public GoldDataset(GoldPrice[] prices) {
