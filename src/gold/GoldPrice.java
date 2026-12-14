@@ -5,12 +5,12 @@ public final class GoldPrice {
     private final double price;
 
     public GoldPrice(String date, double price) {
-        if (date == null) {
-            throw new IllegalArgumentException("Date cannot be null.");
+        if (!InputValidator.isValidDate(date)) {
+            throw new IllegalArgumentException("Invalid date: " + date);
         }
 
         if (!Double.isFinite(price) || price <= 0) {
-            throw new IllegalArgumentException("Invalid gold price.");
+            throw new IllegalArgumentException("Invalid gold price: " + price);
         }
 
         this.date = date;
