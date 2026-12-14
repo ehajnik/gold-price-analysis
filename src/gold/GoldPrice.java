@@ -1,6 +1,6 @@
 package gold;
 
-public class GoldPrice {
+public final class GoldPrice {
     private final String date;
     private final double price;
 
