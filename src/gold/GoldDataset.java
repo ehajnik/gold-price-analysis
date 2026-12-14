@@ -177,4 +177,26 @@ public final class GoldDataset {
 
         return findMatchingPrices(selected, minimum);
     }
+
+    public GoldPrice findPrice(String date) {
+        if (!InputValidator.isValidDate(date)) {
+            throw new IllegalArgumentException("Invalid date: " + date);
+        }
+
+        for (GoldPrice price : prices) {
+            if (price.getDate().equals(date)) {
+                return price;
+            }
+        }
+
+        return null;
+    }
+
+    public GoldPrice getLatestPrice() {
+        return prices[prices.length - 1];
+    }
+
+    public GoldPrice getEarliestPrice() {
+        return prices[0];
+    }
 }
