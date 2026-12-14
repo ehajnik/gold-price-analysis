@@ -5,6 +5,14 @@ public final class GoldPrice {
     private final double price;
 
     public GoldPrice(String date, double price) {
+        if (date == null) {
+            throw new IllegalArgumentException("Date cannot be null.");
+        }
+
+        if (!Double.isFinite(price) || price <= 0) {
+            throw new IllegalArgumentException("Invalid gold price.");
+        }
+
         this.date = date;
         this.price = price;
     }
