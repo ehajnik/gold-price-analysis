@@ -2,6 +2,7 @@ package gold;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 
 public final class GoldDataset {
     private final GoldPrice[] prices;
@@ -13,13 +14,18 @@ public final class GoldDataset {
 
         this.prices = Arrays.copyOf(prices, prices.length);
 
+        HashSet<String> dates = new HashSet<>();
+
         for (GoldPrice price : this.prices) {
             if (price == null) {
                 throw new IllegalArgumentException("Dataset contains a null entry.");
             }
+
+            if (!dates.add(price.getDate())) {
+                throw new IllegalArgumentException("Duplicate date: " + price.getDate());
+            }
         }
     }
-
     public GoldPrice[] getPrices() {
         return Arrays.copyOf(prices, prices.length);
     }
