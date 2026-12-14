@@ -9,7 +9,7 @@ public final class GoldPrice {
             throw new IllegalArgumentException("Invalid date: " + date);
         }
 
-        if (!Double.isFinite(price) || price <= 0) {
+        if (!InputValidator.isValidAmount(price)) {
             throw new IllegalArgumentException("Invalid gold price: " + price);
         }
 
