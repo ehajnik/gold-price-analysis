@@ -47,4 +47,85 @@ public final class GoldDataset {
 
         return result.toArray(new GoldPrice[0]);
     }
+
+    private GoldPrice[] requirePricesByYear(int year) {
+        GoldPrice[] selected = getPricesByYear(year);
+
+        if (selected.length == 0) {
+            throw new IllegalArgumentException("No data for year: " + year);
+        }
+
+        return selected;
+    }
+
+    public double getAverage(int year) {
+        GoldPrice[] selected = requirePricesByYear(year);
+
+        double sum = 0;
+
+        for (GoldPrice price : selected) {
+            sum += price.getPrice();
+        }
+
+        return sum / selected.length;
+    }
+
+    public double getMedian(int year) {
+        GoldPrice[] selected = requirePricesByYear(year);
+        double[] values = new double[selected.length];
+
+        for (int i = 0; i < selected.length; i++) {
+            values[i] = selected[i].getPrice();
+        }
+
+        Arrays.sort(values);
+
+        int middle = values.length / 2;
+
+        if (values.length % 2 == 0) {
+            return (values[middle - 1] + values[middle]) / 2;
+        }
+
+        return values[middle];
+    }
+
+    private static GoldPrice findMaximum(GoldPrice[] entries) {
+        GoldPrice maximum = entries[0];
+
+        for (int i = 1; i < entries.length; i++) {
+            if (entries[i].getPrice() > maximum.getPrice()) {
+                maximum = entries[i];
+            }
+        }
+
+        return maximum;
+    }
+
+    public GoldPrice getMaximum() {
+        return findMaximum(prices);
+    }
+
+    public GoldPrice getMaximum(int year) {
+        return findMaximum(requirePricesByYear(year));
+    }
+
+    private static GoldPrice findMinimum(GoldPrice[] entries) {
+        GoldPrice minimum = entries[0];
+
+        for (int i = 1; i < entries.length; i++) {
+            if (entries[i].getPrice() < minimum.getPrice()) {
+                minimum = entries[i];
+            }
+        }
+
+        return minimum;
+    }
+
+    public GoldPrice getMinimum() {
+        return findMinimum(prices);
+    }
+
+    public GoldPrice getMinimum(int year) {
+        return findMinimum(requirePricesByYear(year));
+    }
 }
