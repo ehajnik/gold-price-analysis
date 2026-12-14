@@ -33,7 +33,7 @@ public final class GoldDataset {
     }
 
     public GoldPrice[] getPricesByYear(int year) {
-        if (year < 1 || year > 9999) {
+        if (!InputValidator.isValidYear(year)) {
             throw new IllegalArgumentException("Invalid year: " + year);
         }
 
