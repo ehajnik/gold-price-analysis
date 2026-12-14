@@ -1,5 +1,6 @@
 package gold;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 
 public final class GoldDataset {
@@ -29,5 +30,21 @@ public final class GoldDataset {
 
     public GoldPrice getPrice(int index) {
         return prices[index];
+    }
+
+    public GoldPrice[] getPricesByYear(int year) {
+        if (year < 1 || year > 9999) {
+            throw new IllegalArgumentException("Invalid year: " + year);
+        }
+
+        ArrayList<GoldPrice> result = new ArrayList<>();
+
+        for (GoldPrice price : prices) {
+            if (price.getYear() == year) {
+                result.add(price);
+            }
+        }
+
+        return result.toArray(new GoldPrice[0]);
     }
 }
