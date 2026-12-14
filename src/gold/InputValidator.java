@@ -1,5 +1,7 @@
 package gold;
 
+import java.time.YearMonth;
+
 public final class InputValidator {
     private InputValidator() {
     }
@@ -13,6 +15,14 @@ public final class InputValidator {
         int month = Integer.parseInt(date.substring(5, 7));
 
         return isValidYear(year) && month >= 1 && month <= 12;
+    }
+
+    public static boolean isValidPurchaseDate(String date) {
+        if (!isValidDate(date)) {
+            return false;
+        }
+
+        return !YearMonth.parse(date).isAfter(YearMonth.now());
     }
 
     public static boolean isValidYear(int year) {

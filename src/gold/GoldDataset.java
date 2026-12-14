@@ -67,6 +67,10 @@ public final class GoldDataset {
         return selected;
     }
 
+    public boolean isCompleteYear(int year) {
+        return getPricesByYear(year).length == 12;
+    }
+
     public double getAverage(int year) {
         GoldPrice[] selected = requirePricesByYear(year);
         double average = 0;
@@ -100,6 +104,18 @@ public final class GoldDataset {
         return values[middle];
     }
 
+    private static GoldPrice[] findMatchingPrices(GoldPrice[] entries, double value) {
+        ArrayList<GoldPrice> result = new ArrayList<>();
+
+        for (GoldPrice price : entries) {
+            if (Double.compare(price.getPrice(), value) == 0) {
+                result.add(price);
+            }
+        }
+
+        return result.toArray(new GoldPrice[0]);
+    }
+
     private static GoldPrice findMaximum(GoldPrice[] entries) {
         GoldPrice maximum = entries[0];
 
@@ -120,6 +136,17 @@ public final class GoldDataset {
         return findMaximum(requirePricesByYear(year));
     }
 
+    public GoldPrice[] getMaximums() {
+        return findMatchingPrices(prices, getMaximum().getPrice());
+    }
+
+    public GoldPrice[] getMaximums(int year) {
+        GoldPrice[] selected = requirePricesByYear(year);
+        double maximum = findMaximum(selected).getPrice();
+
+        return findMatchingPrices(selected, maximum);
+    }
+
     private static GoldPrice findMinimum(GoldPrice[] entries) {
         GoldPrice minimum = entries[0];
 
@@ -138,5 +165,16 @@ public final class GoldDataset {
 
     public GoldPrice getMinimum(int year) {
         return findMinimum(requirePricesByYear(year));
+    }
+
+    public GoldPrice[] getMinimums() {
+        return findMatchingPrices(prices, getMinimum().getPrice());
+    }
+
+    public GoldPrice[] getMinimums(int year) {
+        GoldPrice[] selected = requirePricesByYear(year);
+        double minimum = findMinimum(selected).getPrice();
+
+        return findMatchingPrices(selected, minimum);
     }
 }
