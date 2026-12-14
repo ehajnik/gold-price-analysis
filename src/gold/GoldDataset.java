@@ -3,6 +3,7 @@ package gold;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 
 public final class GoldDataset {
     private final GoldPrice[] prices;
@@ -198,5 +199,46 @@ public final class GoldDataset {
 
     public GoldPrice getEarliestPrice() {
         return prices[0];
+    }
+
+    private GoldPrice requirePurchasePrice(String date) {
+        if (!InputValidator.isValidPurchaseDate(date)) {
+            throw new IllegalArgumentException("Invalid purchase date: " + date);
+        }
+
+        GoldPrice price = findPrice(date);
+
+        if (price == null) {
+            throw new IllegalArgumentException("No price available for date: " + date);
+        }
+
+        return price;
+    }
+
+    public double calculatePurchaseValue(String date, double ounces) {
+        if (!InputValidator.isValidAmount(ounces)) {
+            throw new IllegalArgumentException("Invalid amount of gold: " + ounces);
+        }
+
+        GoldPrice purchasePrice = requirePurchasePrice(date);
+        double value = purchasePrice.getPrice() * ounces;
+
+        if (!InputValidator.isValidAmount(value)) {
+            throw new ArithmeticException("Purchase value is outside supported numerical limits.");
+        }
+
+        return value;
+    }
+
+    public int[] getAvailableYears() {
+        LinkedHashSet<Integer> years = new LinkedHashSet<>();
+
+        for (GoldPrice price : prices) {
+            years.add(price.getYear());
+        }
+
+        return years.stream()
+                .mapToInt(Integer::intValue)
+                .toArray();
     }
 }
