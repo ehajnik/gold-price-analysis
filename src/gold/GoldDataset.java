@@ -25,7 +25,10 @@ public final class GoldDataset {
                 throw new IllegalArgumentException("Duplicate date: " + price.getDate());
             }
         }
+
+        Arrays.sort(this.prices, (a, b) -> a.getDate().compareTo(b.getDate()));
     }
+
     public GoldPrice[] getPrices() {
         return Arrays.copyOf(prices, prices.length);
     }
@@ -66,14 +69,13 @@ public final class GoldDataset {
 
     public double getAverage(int year) {
         GoldPrice[] selected = requirePricesByYear(year);
+        double average = 0;
 
-        double sum = 0;
-
-        for (GoldPrice price : selected) {
-            sum += price.getPrice();
+        for (int i = 0; i < selected.length; i++) {
+            average += (selected[i].getPrice() - average) / (i + 1);
         }
 
-        return sum / selected.length;
+        return average;
     }
 
     public double getMedian(int year) {
@@ -89,7 +91,10 @@ public final class GoldDataset {
         int middle = values.length / 2;
 
         if (values.length % 2 == 0) {
-            return (values[middle - 1] + values[middle]) / 2;
+            double lower = values[middle - 1];
+            double upper = values[middle];
+
+            return lower + (upper - lower) / 2;
         }
 
         return values[middle];
