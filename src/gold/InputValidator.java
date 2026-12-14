@@ -40,8 +40,14 @@ public final class InputValidator {
             return false;
         }
 
+        String value = amount.trim();
+
+        if (!value.matches("[0-9]+(\\.[0-9]+)?")) {
+            return false;
+        }
+
         try {
-            return isValidAmount(Double.parseDouble(amount.trim()));
+            return isValidAmount(Double.parseDouble(value));
         } catch (NumberFormatException e) {
             return false;
         }
