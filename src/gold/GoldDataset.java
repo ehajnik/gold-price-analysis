@@ -215,19 +215,55 @@ public final class GoldDataset {
         return price;
     }
 
-    public double calculatePurchaseValue(String date, double ounces) {
+    private static double calculateValue(double ounces, double price) {
         if (!InputValidator.isValidAmount(ounces)) {
             throw new IllegalArgumentException("Invalid amount of gold: " + ounces);
         }
 
-        GoldPrice purchasePrice = requirePurchasePrice(date);
-        double value = purchasePrice.getPrice() * ounces;
+        if (!InputValidator.isValidAmount(price)) {
+            throw new IllegalArgumentException("Invalid gold price: " + price);
+        }
+
+        double value = ounces * price;
 
         if (!InputValidator.isValidAmount(value)) {
-            throw new ArithmeticException("Purchase value is outside supported numerical limits.");
+            throw new ArithmeticException("Value is outside supported numerical limits.");
         }
 
         return value;
+    }
+
+    public double calculatePurchaseValue(String date, double ounces) {
+        GoldPrice purchasePrice = requirePurchasePrice(date);
+
+        return calculateValue(ounces, purchasePrice.getPrice());
+    }
+
+    public double calculateCurrentValue(double ounces, double currentPrice) {
+        return calculateValue(ounces, currentPrice);
+    }
+
+    public double calculateProfit(String date, double ounces, double currentPrice) {
+        double purchaseValue = calculatePurchaseValue(date, ounces);
+        double currentValue = calculateCurrentValue(ounces, currentPrice);
+
+        return currentValue - purchaseValue;
+    }
+
+    public double calculateReturn(String date, double currentPrice) {
+        if (!InputValidator.isValidAmount(currentPrice)) {
+            throw new IllegalArgumentException("Invalid current price: " + currentPrice);
+        }
+
+        double purchasePrice = requirePurchasePrice(date).getPrice();
+
+        double percentage = (currentPrice - purchasePrice) / purchasePrice * 100;
+
+        if (!Double.isFinite(percentage)) {
+            throw new ArithmeticException("Return is outside supported numerical limits.");
+        }
+
+        return percentage;
     }
 
     public int[] getAvailableYears() {
