@@ -1,25 +1,41 @@
 package gold;
 
 import java.io.IOException;
+import java.util.Locale;
 
-public class Main {
-
-    private static final String DEFAULT_CSV_PATH = "data/monthly.csv";
+public final class Main {
+    private Main() {
+    }
 
     public static void main(String[] args) {
-
         try {
-            GoldDataset dataset = CsvLoader.load(DEFAULT_CSV_PATH);
+            GoldDataset dataset = CsvLoader.loadLatest();
 
-            System.out.println("Dataset successfully loaded!");
-            System.out.println("Number of records: " + dataset.getSize());
-            System.out.println("Date range: " + dataset.getEarliestPrice().getDate() + " - " + dataset.getLatestPrice().getDate());
+            System.out.println("╔════════════════════════════════════════╗");
+            System.out.println("║          GOLD PRICE ANALYZER           ║");
+            System.out.println("╚════════════════════════════════════════╝");
 
-//            ConsoleMenu menu = new ConsoleMenu(dataset);
-//            menu.start();
+            System.out.println();
+            System.out.println("Dataset loaded successfully.");
+            System.out.println();
+
+            System.out.printf(Locale.US, "%-24s %,d%n",
+                    "Observations:", dataset.getSize());
+
+            System.out.printf("%-24s %s%n",
+                    "Earliest observation:",
+                    dataset.getEarliestPrice().getDate());
+
+            System.out.printf("%-24s %s%n",
+                    "Latest observation:",
+                    dataset.getLatestPrice().getDate());
+
+            System.out.printf(Locale.US, "%-24s $%,.2f/oz%n",
+                    "Latest historical price:",
+                    dataset.getLatestPrice().getPrice());
 
         } catch (IOException | IllegalArgumentException e) {
-            System.out.println("Error: " + e.getMessage());
+            System.err.println("Application initialization failed: " + e.getMessage());
         }
     }
 }
