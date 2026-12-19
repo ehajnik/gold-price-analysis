@@ -34,6 +34,9 @@ public final class Main {
                     "Latest historical price:",
                     dataset.getLatestPrice().getPrice());
 
+            ConsoleMenu menu = new ConsoleMenu(dataset);
+            menu.start();
+
         } catch (IOException | IllegalArgumentException e) {
             System.err.println("Application initialization failed: " + e.getMessage());
         }
