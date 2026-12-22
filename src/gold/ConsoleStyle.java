@@ -1,5 +1,8 @@
 package gold;
 
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
 public final class ConsoleStyle {
@@ -12,47 +15,45 @@ public final class ConsoleStyle {
     private static final String RED = "\033[38;5;203m";
     private static final String BOLD = "\033[1m";
 
-    private static final int WIDTH = 41;
+    private static final int LABEL_WIDTH = 27;
+    private static final int VALUE_WIDTH = 24;
+    private static final int WIDTH = LABEL_WIDTH + 1 + VALUE_WIDTH;
+    private static final int MENU_WIDTH = WIDTH - 2;
+
+    private static final DateTimeFormatter QUOTE_DATE_FORMAT =
+            DateTimeFormatter.ofPattern("uuuu-MM-dd HH:mm:ss 'UTC'", Locale.US).withZone(ZoneOffset.UTC);
 
     private ConsoleStyle() {
     }
 
     private static String color(String text, String style) {
-        return USE_COLOR ? style + text + RESET : text;
+        return USE_COLOR && !style.isEmpty() ? style + text + RESET : text;
     }
 
     private static void printBorder(String left, String middle, String right) {
-        System.out.println(color(left + middle.repeat(WIDTH) + right, GOLD));
+        System.out.println(color(left + middle.repeat(MENU_WIDTH) + right, GOLD));
     }
 
     private static void printCentered(String text) {
-        int left = (WIDTH - text.length()) / 2;
-        int right = WIDTH - text.length() - left;
+        int left = (MENU_WIDTH - text.length()) / 2;
+        int right = MENU_WIDTH - text.length() - left;
 
         System.out.println(
-                color("║", GOLD)
-                        + " ".repeat(left)
-                        + color(text, GOLD + BOLD)
-                        + " ".repeat(right)
-                        + color("║", GOLD)
+                color("║", GOLD) + " ".repeat(left)
+                        + color(text, GOLD + BOLD) + " ".repeat(right) + color("║", GOLD)
         );
     }
 
     private static void printMenuItem(int number, String label) {
         String option = String.format("  %d. ", number);
-
-        int remaining = WIDTH - option.length() - label.length();
+        int remaining = MENU_WIDTH - option.length() - label.length();
 
         System.out.println(
-                color("║", GOLD)
-                        + color(option, GOLD)
-                        + label
-                        + " ".repeat(remaining)
-                        + color("║", GOLD)
+                color("║", GOLD) + color(option, GOLD) + label + " ".repeat(remaining) + color("║", GOLD)
         );
     }
 
-    public static void printMainMenu() {
+    public static void printMainMenu(boolean useMarketPrice) {
         System.out.println();
 
         printBorder("╔", "═", "╗");
@@ -66,7 +67,9 @@ public final class ConsoleStyle {
         printMenuItem(5, "Current gold price");
         printMenuItem(6, "Investment valuation");
         printMenuItem(7, "Dataset information");
-        printMenuItem(8, "Settings");
+
+        String source = useMarketPrice ? "Market" : "Historical";
+        printMenuItem(8, "Switch price source (" + source + ")");
 
         printBorder("╠", "═", "╣");
         printMenuItem(0, "Exit");
@@ -85,33 +88,27 @@ public final class ConsoleStyle {
         System.out.println(color("Warning: " + message, GOLD));
     }
 
+    private static void printSeparator() {
+        System.out.println(color("─".repeat(WIDTH), GOLD));
+    }
+
     public static void printHeading(String heading) {
         System.out.println();
         System.out.println(color(heading, GOLD + BOLD));
-        System.out.println(color("─".repeat(WIDTH), GOLD));
+        printSeparator();
     }
 
     public static void printPrices(String heading, GoldPrice[] prices) {
         printHeading(heading);
 
-        System.out.printf(
-                "%-34s %6s%n",
-                color("Date", BOLD),
-                color("Price (USD/oz)", BOLD)
-        );
-
-        System.out.println("─".repeat(WIDTH));
+        printRow("Date", "Price (USD/oz)", BOLD, BOLD);
+        printSeparator();
 
         for (GoldPrice price : prices) {
-            System.out.printf(
-                    Locale.US,
-                    "%-20s %20s%n",
-                    price.getDate(),
-                    formatMoney(price.getPrice())
-            );
+            printRow(price.getDate(), formatMoney(price.getPrice()), "", "");
         }
 
-        System.out.println("─".repeat(WIDTH));
+        printSeparator();
         printField("Observations", prices.length);
     }
 
@@ -131,13 +128,8 @@ public final class ConsoleStyle {
         printHeading("Gold price");
 
         printMoney("Price (USD/oz)", quote.getPrice());
-        printField("Date", quote.getDate().replace("T", " ").replace("Z", ""));
-        printField(
-                "Source",
-                quote.isMarketQuote()
-                        ? "Market quote"
-                        : "Historical price"
-        );
+        printField("Date", formatQuoteDate(quote));
+        printField("Source", quote.isMarketQuote() ? "Market quote" : "Historical price");
 
         if (!quote.isMarketQuote()) {
             printWarning("Using a historical monthly price.");
@@ -145,92 +137,58 @@ public final class ConsoleStyle {
     }
 
     public static void printValuation(
-            String date,
-            double ounces,
-            double purchaseValue,
-            double currentValue,
-            double profit,
-            double percentage,
-            GoldPriceService.Quote quote
+            String date, double ounces, double purchaseValue, double currentValue,
+            double profit, double percentage, GoldPriceService.Quote quote
     ) {
         printHeading("Investment valuation");
 
         printField("Purchase month", date);
-
-        printField(
-                "Amount",
-                String.format(Locale.US, "%,.4f oz", ounces)
-        );
-
+        printField("Amount", String.format(Locale.US, "%,.4f oz", ounces));
         printMoney("Estimated purchase value", purchaseValue);
         printMoney("Estimated current value", currentValue);
 
-        System.out.println("─".repeat(WIDTH));
+        printSeparator();
 
         printProfit(profit);
         printReturn(percentage);
 
-        System.out.println("─".repeat(WIDTH));
+        printSeparator();
 
-        printField("Price date", quote.getDate().replace("T", " ").replace("Z", ""));
-
-        printField(
-                "Price source",
-                quote.isMarketQuote()
-                        ? "Market quote"
-                        : "Historical price"
-        );
+        printField("Price date", formatQuoteDate(quote));
+        printField("Price source", quote.isMarketQuote() ? "Market quote" : "Historical price");
 
         if (!quote.isMarketQuote()) {
             printWarning("Valuation uses a historical price.");
         }
     }
 
-    public static void printDatasetInformation(
-            int size,
-            GoldPrice earliest,
-            GoldPrice latest
-    ) {
+    public static void printDatasetInformation(int size, GoldPrice earliest, GoldPrice latest) {
         printHeading("Dataset information");
 
-        printField(
-                "Observations",
-                String.format(Locale.US, "%,d", size)
-        );
-
+        printField("Observations", String.format(Locale.US, "%,d", size));
         printField("Earliest date", earliest.getDate());
         printField("Latest date", latest.getDate());
-
-        printMoney(
-                "Earliest price (USD/oz)",
-                earliest.getPrice()
-        );
-
-        printMoney(
-                "Latest price (USD/oz)",
-                latest.getPrice()
-        );
+        printMoney("Earliest price (USD/oz)", earliest.getPrice());
+        printMoney("Latest price (USD/oz)", latest.getPrice());
     }
 
     public static void printSettings(boolean useMarketPrice) {
         printHeading("Settings");
 
-        printField(
-                "Price mode",
-                useMarketPrice
-                        ? color("Market", GREEN)
-                        : color("Historical", GOLD)
-        );
+        printField("Price mode", useMarketPrice ? "Market" : "Historical", useMarketPrice ? GREEN : GOLD);
 
         if (useMarketPrice) {
-            System.out.println(
-                    "Market price with historical fallback."
-            );
+            System.out.println("Market price with historical fallback.");
         } else {
-            System.out.println(
-                    "Historical dataset prices only."
-            );
+            System.out.println("Historical dataset prices only.");
         }
+    }
+
+    private static void printRow(String left, Object right, String leftStyle, String rightStyle) {
+        String formattedLeft = String.format(Locale.US, "%-" + LABEL_WIDTH + "s", left);
+        String formattedRight = String.format(Locale.US, "%" + VALUE_WIDTH + "s", right);
+
+        System.out.println(color(formattedLeft, leftStyle) + " " + color(formattedRight, rightStyle));
     }
 
     private static String formatMoney(double value) {
@@ -238,20 +196,15 @@ public final class ConsoleStyle {
     }
 
     private static void printField(String label, Object value) {
-        System.out.printf(
-                "%-20s %20s%n",
-                label + ":",
-                value
-        );
+        printField(label, value, "");
+    }
+
+    private static void printField(String label, Object value, String style) {
+        printRow(label + ":", value, "", style);
     }
 
     private static void printMoney(String label, double value) {
-        System.out.printf(
-                Locale.US,
-                "%-27s %13s%n",
-                label + ":",
-                formatMoney(value)
-        );
+        printField(label, formatMoney(value));
     }
 
     private static String valueColor(double value) {
@@ -263,30 +216,23 @@ public final class ConsoleStyle {
             return RED;
         }
 
-        return RESET;
+        return "";
     }
 
     private static void printProfit(double profit) {
-        String formatted = String.format(Locale.US, "%+,.2f USD", profit);
-
-        System.out.printf(
-                "%-20s %20s%n",
-                "Profit / loss:",
-                color(String.format("%20s", formatted), valueColor(profit)
-                )
-        );
+        String sign = profit < 0 ? "-" : "+";
+        printField("Profit / loss", sign + formatMoney(Math.abs(profit)), valueColor(profit));
     }
 
     private static void printReturn(double percentage) {
-        String formatted = String.format(Locale.US, "%+.2f%%", percentage);
+        printField("Return", String.format(Locale.US, "%+.2f%%", percentage), valueColor(percentage));
+    }
 
-        System.out.printf(
-                "%-20s %20s%n",
-                "Return:",
-                color(
-                        String.format("%20s", formatted),
-                        valueColor(percentage)
-                )
-        );
+    private static String formatQuoteDate(GoldPriceService.Quote quote) {
+        if (!quote.isMarketQuote()) {
+            return quote.getDate();
+        }
+
+        return QUOTE_DATE_FORMAT.format(Instant.parse(quote.getDate()));
     }
 }

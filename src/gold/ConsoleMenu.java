@@ -16,7 +16,7 @@ public final class ConsoleMenu {
 
     public void start() {
         while (true) {
-            ConsoleStyle.printMainMenu();
+            ConsoleStyle.printMainMenu(useMarketPrice);
 
             try {
                 String input = readInput("Select an option: ");
@@ -34,7 +34,7 @@ public final class ConsoleMenu {
                     case 5 -> showCurrentPrice();
                     case 6 -> showInvestmentValuation();
                     case 7 -> showDatasetInformation();
-                    case 8 -> changeSettings();
+                    case 8 -> togglePriceSource();
                     case 0 -> {
                         return;
                     }
@@ -166,7 +166,7 @@ public final class ConsoleMenu {
         );
     }
 
-    private void changeSettings() {
+    private void togglePriceSource() {
         useMarketPrice = !useMarketPrice;
         ConsoleStyle.printSettings(useMarketPrice);
     }
