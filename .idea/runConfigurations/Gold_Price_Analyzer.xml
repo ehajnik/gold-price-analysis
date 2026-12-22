@@ -1,0 +1,9 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Gold Price Analyzer" type="Application" factoryName="Application">
+    <option name="MAIN_CLASS_NAME" value="gold.Main" />
+    <module name="gold-price-analysis" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>
