@@ -1,0 +1,45 @@
+flowchart TD
+    start([start])
+    init["best = null<br/>failure = new IOException"]
+    paths["Iterate through LOCAL_PATH and CACHE_PATH"]
+    cache{Is CACHE_PATH missing?}
+    load["Load offline dataset"]
+    valid{Was loading successful?}
+    recent{Is candidate at least as recent as best?}
+    update["best = candidate"]
+    download["Download online dataset"]
+    parse["Parse downloaded dataset"]
+    online{Is online dataset at least as recent as best?}
+    save["Save online dataset to cache"]
+    offline{Is best not null?}
+    result["Return best"]
+    error["Throw failure"]
+    finish([end])
+
+    start --> init
+    init --> paths
+    paths --> cache
+    cache -->|true| next
+    cache -->|false| load
+    load --> valid
+    valid -->|false| log
+    valid -->|true| recent
+    recent -->|true| update
+    recent -->|false| next
+    update --> next
+    log["Log warning and store exception"]
+    log --> next
+    next{Are there more paths?}
+    next -->|true| paths
+    next -->|false| download
+    download --> parse
+    parse --> online
+    online -->|true| save
+    save --> result
+    online -->|false| offline
+    download -. IOException .-> offline
+    parse -. IOException .-> offline
+    offline -->|true| result
+    offline -->|false| error
+    result --> finish
+    error --> finish

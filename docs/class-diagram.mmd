@@ -1,0 +1,184 @@
+classDiagram
+    direction TB
+
+    class Main {
+        -Main()
+        +main(String[] args) void$
+    }
+
+    class ConsoleMenu {
+        -GoldDataset dataset
+        -Scanner scanner
+        -boolean useMarketPrice
+        +ConsoleMenu(GoldDataset dataset)
+        +start() void
+        -readInput(String prompt) String
+        -readYear() int
+        -showMonthlyPrices() void
+        -showAnnualStatistics() void
+        -showHistoricalExtremes() void
+        -showAnnualExtremes() void
+        -showCurrentPrice() void
+        -showInvestmentValuation() void
+        -showDatasetInformation() void
+        -togglePriceSource() void
+    }
+
+    class ConsoleStyle {
+        -boolean USE_COLOR$
+        -String RESET$
+        -String GOLD$
+        -String GREEN$
+        -String RED$
+        -String BOLD$
+        -int LABEL_WIDTH$
+        -int VALUE_WIDTH$
+        -int WIDTH$
+        -int MENU_WIDTH$
+        -DateTimeFormatter QUOTE_DATE_FORMAT$
+        -ConsoleStyle()
+        -color(String text, String style) String$        
+        -printBorder(String left, String middle, String right) void$
+        -printCentered(String text) void$
+        -printMenuItem(int number, String label) void$
+        +printMainMenu(boolean useMarketPrice) void$
+        +printPrompt(String prompt) void$
+        +printError(String message) void$
+        +printWarning(String message) void$
+        -printSeparator() void$
+        +printHeading(String heading) void$
+        +printPrices(String heading, GoldPrice[] prices) void$
+        +printStatistics(int year, int months, double average, double median) void$
+        +printQuote(GoldPriceService.Quote quote) void$
+        +printValuation(String date, double ounces, double purchaseValue, double currentValue, double profit, double percentage, GoldPriceService.Quote quote) void$
+        +printDatasetInformation(int size, GoldPrice earliest, GoldPrice latest) void$
+        +printSettings(boolean useMarketPrice) void$
+        -printRow(String left, Object right, String leftStyle, String rightStyle) void$
+        -formatMoney(double value) String$
+        -printField(String label, Object value) void$
+        -printField(String label, Object value, String style) void$
+        -printMoney(String label, double value) void$
+        -valueColor(double value) String$
+        -printProfit(double profit) void$
+        -printReturn(double percentage) void$
+        -formatQuoteDate(GoldPriceService.Quote quote) String$
+    }
+
+    class CsvLoader {
+        -String DATASET_URL$
+        -String LOCAL_PATH$
+        -String CACHE_PATH$
+        -int TIMEOUT$
+        -int MAX_DOWNLOAD_SIZE$
+        -Logger LOGGER$
+        -CsvLoader()
+        +load(String path) GoldDataset$
+        -download() byte[]$
+        -parseDownloaded(byte[] data) GoldDataset$
+        +loadOnline() GoldDataset$
+        -saveCache(byte[] data) void$
+        -isAtLeastAsRecent(GoldDataset first, GoldDataset second) boolean$
+        +loadLatest() GoldDataset$
+        -parse(BufferedReader reader) GoldDataset$
+    }
+
+    class GoldDataset {
+        -GoldPrice[] prices
+        +GoldDataset(GoldPrice[] prices)
+        +getPrices() GoldPrice[]
+        +getSize() int
+        +getPrice(int index) GoldPrice
+        +getPricesByYear(int year) GoldPrice[]
+        -requirePricesByYear(int year) GoldPrice[]
+        +isCompleteYear(int year) boolean
+        +getAverage(int year) double
+        +getMedian(int year) double
+        -findMatchingPrices(GoldPrice[] entries, double value) GoldPrice[]$
+        -findMaximum(GoldPrice[] entries) GoldPrice$
+        +getMaximum() GoldPrice
+        +getMaximum(int year) GoldPrice
+        +getMaximums() GoldPrice[]
+        +getMaximums(int year) GoldPrice[]
+        -findMinimum(GoldPrice[] entries) GoldPrice$
+        +getMinimum() GoldPrice
+        +getMinimum(int year) GoldPrice
+        +getMinimums() GoldPrice[]
+        +getMinimums(int year) GoldPrice[]
+        +findPrice(String date) GoldPrice
+        +getLatestPrice() GoldPrice
+        +getEarliestPrice() GoldPrice
+        -requirePurchasePrice(String date) GoldPrice
+        -calculateValue(double ounces, double price) double$
+        +calculatePurchaseValue(String date, double ounces) double
+        +calculateCurrentValue(double ounces, double currentPrice) double
+        +calculateProfit(String date, double ounces, double currentPrice) double
+        +calculateReturn(String date, double currentPrice) double
+        +getAvailableYears() int[]
+    }
+
+    class GoldPrice {
+        -String date
+        -double price
+        +GoldPrice(String date, double price)
+        +getDate() String
+        +getPrice() double
+        +getYear() int
+        +getMonth() int
+    }
+
+    class GoldPriceService {
+        -String API_URL$
+        -int TIMEOUT$
+        -Duration MAX_QUOTE_AGE$
+        -Logger LOGGER$
+        -GoldPriceService()
+        +fetchCurrentQuote() Quote$
+        -getHistoricalQuote(GoldDataset dataset) Quote$
+        +getLatestQuote(GoldDataset dataset) Quote$
+        +getLatestQuote(GoldDataset dataset, boolean useMarketPrice) Quote$
+    }
+
+    class Quote {
+        -double price
+        -String date
+        -boolean marketQuote
+        -Quote(double price, String date, boolean marketQuote)
+        +getPrice() double
+        +getDate() String
+        +isMarketQuote() boolean
+    }
+
+    class InputValidator {
+        -InputValidator()
+        +isValidDate(String date) boolean$
+        +isValidPurchaseDate(String date) boolean$
+        +isValidYear(int year) boolean$
+        +isValidYear(String year) boolean$
+        +isValidAmount(double amount) boolean$
+        +isValidAmount(String amount) boolean$
+        +isValidMenuOption(String option, int min, int max) boolean$
+    }
+
+    Main ..> CsvLoader
+    Main ..> ConsoleMenu
+    Main ..> ConsoleStyle
+
+    ConsoleMenu --> GoldDataset
+    ConsoleMenu ..> ConsoleStyle
+    ConsoleMenu ..> InputValidator
+    ConsoleMenu ..> GoldPriceService
+
+    CsvLoader ..> GoldDataset
+    CsvLoader ..> GoldPrice
+
+    GoldDataset "1" --> "1..*" GoldPrice : contains
+
+    GoldDataset ..> InputValidator
+    GoldPrice ..> InputValidator
+
+    GoldPriceService ..> GoldDataset
+    GoldPriceService ..> GoldPrice
+    GoldPriceService ..> Quote
+
+    ConsoleStyle ..> GoldPrice
+    ConsoleStyle ..> Quote
