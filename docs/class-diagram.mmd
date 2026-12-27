@@ -37,7 +37,7 @@ classDiagram
         -int MENU_WIDTH$
         -DateTimeFormatter QUOTE_DATE_FORMAT$
         -ConsoleStyle()
-        -color(String text, String style) String$        
+        -color(String text, String style) String$
         -printBorder(String left, String middle, String right) void$
         -printCentered(String text) void$
         -printMenuItem(int number, String label) void$
@@ -160,25 +160,30 @@ classDiagram
     }
 
     Main ..> CsvLoader
+    Main ..> GoldDataset
     Main ..> ConsoleMenu
     Main ..> ConsoleStyle
 
-    ConsoleMenu --> GoldDataset
-    ConsoleMenu ..> ConsoleStyle
-    ConsoleMenu ..> InputValidator
-    ConsoleMenu ..> GoldPriceService
+ConsoleMenu o-- GoldDataset
+ConsoleMenu ..> ConsoleStyle
+ConsoleMenu ..> InputValidator
+ConsoleMenu ..> GoldPriceService
+ConsoleMenu ..> Quote
 
-    CsvLoader ..> GoldDataset
-    CsvLoader ..> GoldPrice
+CsvLoader ..> GoldDataset
+CsvLoader ..> GoldPrice
 
-    GoldDataset "1" --> "1..*" GoldPrice : contains
+GoldDataset o-- GoldPrice
+GoldDataset ..> InputValidator
 
-    GoldDataset ..> InputValidator
-    GoldPrice ..> InputValidator
+GoldPrice ..> InputValidator
 
-    GoldPriceService ..> GoldDataset
-    GoldPriceService ..> GoldPrice
-    GoldPriceService ..> Quote
+GoldPriceService ..> GoldDataset
+GoldPriceService ..> GoldPrice
+GoldPriceService ..> InputValidator
+GoldPriceService ..> Quote
 
-    ConsoleStyle ..> GoldPrice
-    ConsoleStyle ..> Quote
+ConsoleStyle ..> GoldPrice
+ConsoleStyle ..> Quote
+
+note for Quote "Statická vnorená trieda GoldPriceService"
