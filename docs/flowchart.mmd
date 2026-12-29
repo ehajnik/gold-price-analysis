@@ -1,0 +1,53 @@
+flowchart TD
+    Start([Začiatok]) --> Init["best = null<br/>failure = new IOException(...)"]
+
+    Init --> Loop{"Zostáva ďalší súbor na spracovanie?<br/>LOCAL_PATH, CACHE_PATH"}
+    Loop -->|Áno| Path["Vybrať ďalší súbor"]
+
+    Path --> Skip{"Ide o cache súbor,<br/>ktorý neexistuje?"}
+    Skip -->|Áno| Loop
+    Skip -->|Nie| Load[["candidate = load(path)"]]
+
+    Load --> LoadError{"Vznikla IOException?"}
+    LoadError -->|Áno| LogLocal[/"Zaznamenať varovanie"/]
+    LogLocal --> StoreLocal["failure.addSuppressed(e)"]
+    StoreLocal --> Loop
+
+    LoadError -->|Nie| Recent{"best == null alebo<br/>isAtLeastAsRecent(candidate, best)?"}
+    Recent -->|Áno| Update["best = candidate"]
+    Update --> Loop
+    Recent -->|Nie| Loop
+
+    Loop -->|Nie| Download[["data = download()"]]
+    Download --> DownloadError{"Vznikla IOException?"}
+
+    DownloadError -->|Nie| Parse[["online = parseDownloaded(data)"]]
+    Parse --> ParseError{"Vznikla IOException?"}
+
+    ParseError -->|Nie| OnlineRecent{"best == null alebo<br/>isAtLeastAsRecent(online, best)?"}
+
+    OnlineRecent -->|Áno| Save[["saveCache(data)"]]
+    Save --> SaveError{"Vznikla IOException?"}
+    SaveError -->|Áno| LogCache[/"Zaznamenať varovanie"/]
+    SaveError -->|Nie| ReturnOnline
+    LogCache --> ReturnOnline[/"Vrátiť online"/]
+
+    OnlineRecent -->|Nie| LogOlder[/"Varovanie: online dataset je starší"/]
+
+    DownloadError -->|Áno| LogOnline
+    ParseError -->|Áno| LogOnline
+
+    LogOnline[/"Zaznamenať varovanie"/]
+    LogOnline --> StoreOnline["failure.addSuppressed(e)"]
+
+    StoreOnline --> Fallback
+    LogOlder --> Fallback
+
+    Fallback{"best != null?"}
+    Fallback -->|Áno| LogOffline[/"Informácia o použití offline datasetu"/]
+    LogOffline --> ReturnBest[/"Vrátiť best"/]
+    Fallback -->|Nie| Failure["throw failure"]
+
+    ReturnOnline --> End([Koniec])
+    ReturnBest --> End
+    Failure --> End
